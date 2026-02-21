@@ -1,0 +1,36 @@
+name: CI Cache Demo
+
+on:
+  workflow_dispatch:
+  push:
+
+jobs:
+  cache-job:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Cache dependencies
+      - name: Cache dependencies
+        id: cache-deps
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/demo
+          key: cache-1d914af
+
+      # REQUIRED STEP NAME
+      - name: prime-cache-1d914af
+        run: |
+          if [ "${{ steps.cache-deps.outputs.cache-hit }}" = "true" ]; then
+            echo "Cache HIT"
+          else
+            echo "Cache MISS"
+          fi
+
+      # Create cached files so next run hits cache
+      - name: Populate cache
+        run: |
+          mkdir -p ~/.cache/demo
+          echo "cached data" > ~/.cache/demo/data.txt
